@@ -1,0 +1,2987 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMATER, ETER — Custos, Margens & Markup | UFAL CECA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600&family=Montserrat:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  /* ===========================
+     RESET & BASE
+  =========================== */
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  :root {
+    --dark-green: #0f2419;
+    --forest-green: #1a3d2b;
+    --olive-green: #4a6741;
+    --beige: #f5f0e8;
+    --white: #ffffff;
+    --graphite: #1e1e1e;
+    --gold: #c9a84c;
+    --gold-light: #e8c96a;
+    --gold-dark: #a07c30;
+    --text-muted: rgba(245,240,232,0.55);
+    --text-soft: rgba(245,240,232,0.75);
+    --transition: 0.8s cubic-bezier(0.77, 0, 0.175, 1);
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    font-family: 'Inter', sans-serif;
+  }
+
+  /* ===========================
+     PRESENTATION CONTAINER
+  =========================== */
+  .presentation {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ===========================
+     SLIDES
+  =========================== */
+  .slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: opacity var(--transition), transform var(--transition);
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .slide.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: all;
+  }
+
+  .slide.prev {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+
+  /* ===========================
+     PROGRESS BAR
+  =========================== */
+  .progress-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light));
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1000;
+    box-shadow: 0 0 12px rgba(201,168,76,0.5);
+  }
+
+  /* ===========================
+     NAVIGATION
+  =========================== */
+  .nav-btn {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(201,168,76,0.4);
+    background: rgba(15,36,25,0.6);
+    backdrop-filter: blur(10px);
+    color: var(--gold);
+    font-size: 18px;
+    cursor: pointer;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  .nav-btn:hover {
+    background: rgba(201,168,76,0.15);
+    border-color: var(--gold);
+    box-shadow: 0 0 20px rgba(201,168,76,0.3);
+    transform: translateY(-50%) scale(1.08);
+  }
+
+  .nav-prev { left: 20px; }
+  .nav-next { right: 20px; }
+
+  /* ===========================
+     SLIDE DOTS
+  =========================== */
+  .slide-dots {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 999;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(201,168,76,0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(201,168,76,0.4);
+  }
+
+  .dot.active {
+    background: var(--gold);
+    box-shadow: 0 0 8px rgba(201,168,76,0.6);
+    width: 18px;
+    border-radius: 3px;
+  }
+
+  /* ===========================
+     SLIDE COUNTER
+  =========================== */
+  .slide-counter {
+    position: fixed;
+    bottom: 16px;
+    right: 70px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: rgba(201,168,76,0.6);
+    z-index: 999;
+  }
+
+  /* ===========================
+     SHARED TYPOGRAPHY
+  =========================== */
+  .section-tag {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 3.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .section-tag::before {
+    content: '';
+    display: inline-block;
+    width: 30px;
+    height: 1.5px;
+    background: var(--gold);
+  }
+
+  .slide-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    color: var(--beige);
+    line-height: 1.1;
+  }
+
+  .gold-divider {
+    width: 60px;
+    height: 1.5px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    margin: 24px 0;
+  }
+
+  /* ===========================
+     SLIDE 1 — CAPA
+  =========================== */
+  .slide-01 {
+    background:
+      repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 60px,
+        rgba(201,168,76,0.02) 60px,
+        rgba(201,168,76,0.02) 61px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 18px,
+        rgba(26,61,43,0.15) 18px,
+        rgba(26,61,43,0.15) 19px
+      ),
+      radial-gradient(ellipse 80% 80% at 30% 50%, #1a3d2b 0%, #0f2419 55%, #070f0a 100%);
+  }
+
+  .slide-01 .geo-accent {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 45%;
+    height: 100%;
+    background:
+      repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 40px,
+        rgba(201,168,76,0.04) 40px,
+        rgba(201,168,76,0.04) 41px
+      );
+    pointer-events: none;
+  }
+
+  .slide-01 .geo-accent::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 40%, rgba(201,168,76,0.06) 100%);
+  }
+
+  .slide-01 .field-texture {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 120px;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 8px,
+        rgba(74,103,65,0.08) 8px,
+        rgba(74,103,65,0.08) 9px
+      );
+    mask-image: linear-gradient(to top, rgba(0,0,0,0.4), transparent);
+    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.4), transparent);
+  }
+
+  .slide-01 .ufal-badge {
+    position: absolute;
+    top: 28px;
+    left: 36px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(201,168,76,0.7);
+    border: 1px solid rgba(201,168,76,0.25);
+    padding: 6px 14px;
+    border-radius: 2px;
+    background: rgba(15,36,25,0.5);
+    backdrop-filter: blur(4px);
+  }
+
+  .slide-01 .content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 10% 0 9%;
+    max-width: 780px;
+  }
+
+  .slide-01 .eco-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 32px;
+  }
+
+  .slide-01 .eco-badge span {
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    background: var(--gold);
+    border-radius: 50%;
+  }
+
+  .slide-01 .main-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(56px, 8vw, 88px);
+    font-weight: 600;
+    color: var(--beige);
+    line-height: 1.0;
+    letter-spacing: -1px;
+    margin-bottom: 18px;
+  }
+
+  .slide-01 .subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(18px, 2.2vw, 26px);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--gold);
+    letter-spacing: 0.3px;
+    line-height: 1.4;
+    margin-bottom: 36px;
+  }
+
+  .slide-01 .meta-row {
+    display: flex;
+    gap: 48px;
+    margin-top: 8px;
+  }
+
+  .slide-01 .meta-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .slide-01 .meta-label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: rgba(201,168,76,0.6);
+  }
+
+  .slide-01 .meta-value {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-soft);
+    line-height: 1.7;
+  }
+
+  /* ===========================
+     SLIDE 2 — INTRODUÇÃO
+  =========================== */
+  .slide-02 {
+    background: var(--graphite);
+    display: flex;
+  }
+
+  .slide-02 .left-panel {
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(160deg, #1a3d2b 0%, #0f2419 60%, #0a1c12 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 60px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide-02 .left-panel::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, rgba(201,168,76,0.3) 30%, rgba(201,168,76,0.3) 70%, transparent);
+  }
+
+  .slide-02 .agri-emoji {
+    font-size: 120px;
+    line-height: 1;
+    filter: drop-shadow(0 8px 24px rgba(0,0,0,0.4));
+  }
+
+  .slide-02 .stat-box {
+    background: rgba(201,168,76,0.08);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-left: 3px solid var(--gold);
+    padding: 24px 28px;
+    border-radius: 2px;
+  }
+
+  .slide-02 .stat-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 56px;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+    display: block;
+  }
+
+  .slide-02 .stat-label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    margin-top: 6px;
+    display: block;
+  }
+
+  .slide-02 .right-panel {
+    width: 50%;
+    height: 100%;
+    background: #1a1a1a;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 56px;
+  }
+
+  .slide-02 .body-text {
+    font-size: 14px;
+    line-height: 1.85;
+    color: var(--text-soft);
+    margin-bottom: 36px;
+    max-width: 380px;
+  }
+
+  .slide-02 .feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .slide-02 .feature-item {
+    border-left: 2px solid var(--gold);
+    padding: 12px 18px;
+    background: rgba(201,168,76,0.04);
+  }
+
+  .slide-02 .feature-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+
+  .slide-02 .feature-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* ===========================
+     SLIDE 3 — O QUE É EMATER
+  =========================== */
+  .slide-03 {
+    background: linear-gradient(135deg, #0f2419 0%, #1a3d2b 50%, #112a1e 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+  }
+
+  .slide-03 .inner {
+    width: 100%;
+    max-width: 1100px;
+  }
+
+  .slide-03 .header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .slide-03 .acronym-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 52px;
+  }
+
+  .slide-03 .letter-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    background: rgba(15,36,25,0.7);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-bottom: 2px solid var(--gold);
+    padding: 20px 16px 16px;
+    border-radius: 3px;
+    min-width: 100px;
+    transition: transform 0.3s ease;
+  }
+
+  .slide-03 .letter-box:hover {
+    transform: translateY(-4px);
+    border-color: rgba(201,168,76,0.5);
+    border-bottom-color: var(--gold);
+  }
+
+  .slide-03 .big-letter {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 56px;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .slide-03 .letter-word {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    text-align: center;
+  }
+
+  .slide-03 .info-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .slide-03 .info-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-top: 2px solid var(--gold);
+    padding: 28px 24px;
+    border-radius: 2px;
+  }
+
+  .slide-03 .info-card-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+
+  .slide-03 .info-card-text {
+    font-size: 13px;
+    color: var(--text-soft);
+    line-height: 1.7;
+  }
+
+  /* ===========================
+     SLIDE 4 — FUNÇÕES DA EMATER
+  =========================== */
+  .slide-04 {
+    display: flex;
+    background: var(--dark-green);
+  }
+
+  .slide-04 .left {
+    width: 38%;
+    background: linear-gradient(160deg, #1a3d2b 0%, #0f2419 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 48px;
+    position: relative;
+  }
+
+  .slide-04 .left::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, rgba(201,168,76,0.25) 30%, rgba(201,168,76,0.25) 70%, transparent);
+  }
+
+  .slide-04 .left-desc {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text-muted);
+    margin-top: 16px;
+  }
+
+  .slide-04 .right {
+    width: 62%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 56px;
+    background: #141414;
+  }
+
+  .slide-04 .flow-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+  }
+
+  .slide-04 .flow-item {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    position: relative;
+  }
+
+  .slide-04 .flow-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 19px;
+    top: 38px;
+    bottom: -12px;
+    width: 1px;
+    background: linear-gradient(to bottom, rgba(201,168,76,0.4), rgba(201,168,76,0.1));
+  }
+
+  .slide-04 .flow-number {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1.5px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gold);
+    flex-shrink: 0;
+    background: rgba(201,168,76,0.06);
+  }
+
+  .slide-04 .flow-content {
+    padding-bottom: 28px;
+    flex: 1;
+  }
+
+  .slide-04 .flow-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--beige);
+    margin-bottom: 4px;
+  }
+
+  .slide-04 .flow-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  /* ===========================
+     SLIDE 5 — O QUE É ETER
+  =========================== */
+  .slide-05 {
+    background: #0a0e0b;
+    display: flex;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .slide-05 .conic-bg {
+    position: absolute;
+    inset: 0;
+    background: conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(26,61,43,0.15) 60deg, transparent 120deg);
+    animation: rotateConic 18s linear infinite;
+  }
+
+  @keyframes rotateConic {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .slide-05 .left {
+    width: 45%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 52px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .slide-05 .eter-big {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(48px, 7vw, 72px);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--beige);
+    letter-spacing: -1px;
+    margin-bottom: 8px;
+  }
+
+  .slide-05 .eter-big em {
+    color: var(--gold);
+    font-style: normal;
+  }
+
+  .slide-05 .eter-fullname {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    margin-bottom: 32px;
+    text-transform: uppercase;
+  }
+
+  .slide-05 .eter-quote {
+    border-left: 3px solid var(--gold);
+    padding: 16px 24px;
+    background: rgba(201,168,76,0.04);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-style: italic;
+    color: var(--gold);
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  .slide-05 .eter-note {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding-top: 16px;
+  }
+
+  .slide-05 .right {
+    width: 55%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 52px 60px 40px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .slide-05 .eter-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .slide-05 .eter-card {
+    background: rgba(26,61,43,0.25);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 4px;
+    padding: 24px 22px;
+    transition: all 0.3s ease;
+  }
+
+  .slide-05 .eter-card:hover {
+    background: rgba(26,61,43,0.4);
+    border-color: rgba(201,168,76,0.2);
+    transform: translateY(-2px);
+  }
+
+  .slide-05 .eter-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .slide-05 .eter-card-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .slide-05 .eter-card-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  /* ===========================
+     SLIDE 6 — EXTENSÃO RURAL
+  =========================== */
+  .slide-06 {
+    background:
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 38px,
+        rgba(74,103,65,0.05) 38px,
+        rgba(74,103,65,0.05) 39px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 38px,
+        rgba(74,103,65,0.05) 38px,
+        rgba(74,103,65,0.05) 39px
+      ),
+      linear-gradient(135deg, #1a3d2b 0%, #0f2419 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+  }
+
+  .slide-06 .inner {
+    width: 100%;
+    max-width: 1100px;
+  }
+
+  .slide-06 .header {
+    text-align: center;
+    margin-bottom: 52px;
+  }
+
+  .slide-06 .bridge-diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .slide-06 .bridge-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .slide-06 .node-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    position: relative;
+  }
+
+  .slide-06 .node-circle.research {
+    border: 2px solid rgba(201,168,76,0.5);
+    background: rgba(201,168,76,0.05);
+  }
+
+  .slide-06 .node-circle.extension {
+    width: 150px;
+    height: 150px;
+    border: 2px solid rgba(255,255,255,0.4);
+    background: rgba(255,255,255,0.06);
+    font-size: 46px;
+  }
+
+  .slide-06 .node-circle.producer {
+    border: 2px solid rgba(74,103,65,0.6);
+    background: rgba(74,103,65,0.1);
+  }
+
+  .slide-06 .node-label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--beige);
+    text-align: center;
+    max-width: 130px;
+  }
+
+  .slide-06 .node-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+    max-width: 120px;
+    line-height: 1.5;
+  }
+
+  .slide-06 .bridge-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 24px;
+    margin-top: -30px;
+  }
+
+  .slide-06 .arrow-line {
+    width: 80px;
+    height: 1.5px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    position: relative;
+    margin-bottom: 6px;
+  }
+
+  .slide-06 .arrow-line::after {
+    content: '▶';
+    position: absolute;
+    right: -8px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gold);
+    font-size: 10px;
+  }
+
+  .slide-06 .arrow-label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  /* ===========================
+     SLIDE 7 — CUSTOS DE PRODUÇÃO
+  =========================== */
+  .slide-07 {
+    background: linear-gradient(160deg, #080f0a 0%, #0f1f14 50%, #0a1810 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+  }
+
+  .slide-07 .inner {
+    width: 100%;
+    max-width: 1100px;
+  }
+
+  .slide-07 .header {
+    text-align: center;
+    margin-bottom: 44px;
+  }
+
+  .slide-07 .cost-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .slide-07 .cost-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 4px;
+    padding: 28px 20px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+  }
+
+  .slide-07 .cost-card:hover {
+    transform: translateY(-4px);
+  }
+
+  .slide-07 .cost-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+  }
+
+  .slide-07 .cost-card.green::after { background: #4a6741; }
+  .slide-07 .cost-card.blue::after { background: #3a6b8c; }
+  .slide-07 .cost-card.gold::after { background: var(--gold); }
+  .slide-07 .cost-card.red::after { background: #8c3a3a; }
+
+  .slide-07 .cost-icon {
+    font-size: 28px;
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .slide-07 .cost-acronym {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .slide-07 .cost-card.green .cost-acronym { color: #7ab069; }
+  .slide-07 .cost-card.blue .cost-acronym { color: #6aabe0; }
+  .slide-07 .cost-card.gold .cost-acronym { color: var(--gold); }
+  .slide-07 .cost-card.red .cost-acronym { color: #d07070; }
+
+  .slide-07 .cost-name {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+
+  .slide-07 .cost-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .slide-07 .formula-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: rgba(201,168,76,0.06);
+    border: 1px solid rgba(201,168,76,0.15);
+    padding: 18px 32px;
+    border-radius: 3px;
+  }
+
+  .slide-07 .formula-bar span {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text-soft);
+  }
+
+  .slide-07 .formula-bar .eq {
+    color: var(--gold);
+    font-size: 26px;
+  }
+
+  .slide-07 .formula-bar .val {
+    color: var(--gold);
+  }
+
+  /* ===========================
+     SLIDE 8 — FIXOS X VARIÁVEIS
+  =========================== */
+  .slide-08 {
+    display: flex;
+    background: #0a0e0b;
+  }
+
+  .slide-08 .panel {
+    width: 50%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 52px;
+  }
+
+  .slide-08 .panel.fixos {
+    background: linear-gradient(160deg, #1a3d2b 0%, #0f2419 100%);
+    border-right: 1px solid rgba(201,168,76,0.15);
+  }
+
+  .slide-08 .panel.variaveis {
+    background: linear-gradient(160deg, #121212 0%, #0a0e0b 100%);
+  }
+
+  .slide-08 .panel-badge {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    width: fit-content;
+  }
+
+  .slide-08 .panel.fixos .panel-badge {
+    background: rgba(74,103,65,0.2);
+    color: #7ab069;
+    border: 1px solid rgba(74,103,65,0.4);
+  }
+
+  .slide-08 .panel.variaveis .panel-badge {
+    background: rgba(58,107,140,0.2);
+    color: #6aabe0;
+    border: 1px solid rgba(58,107,140,0.4);
+  }
+
+  .slide-08 .panel-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(30px, 3.5vw, 44px);
+    font-weight: 600;
+    color: var(--beige);
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+
+  .slide-08 .panel-def {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.75;
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .slide-08 .example-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .slide-08 .example-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+    color: var(--text-soft);
+  }
+
+  .slide-08 .example-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    width: 36px;
+    text-align: center;
+  }
+
+  /* ===========================
+     SLIDE 9 — EXEMPLO PRÁTICO
+  =========================== */
+  .slide-09 {
+    background: linear-gradient(160deg, #060d08 0%, #0d1f12 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+  }
+
+  .slide-09 .inner {
+    width: 100%;
+    max-width: 960px;
+  }
+
+  .slide-09 .header {
+    text-align: center;
+    margin-bottom: 44px;
+  }
+
+  .slide-09 .example-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  .slide-09 .ex-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 4px;
+    padding: 28px 24px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide-09 .ex-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+  }
+
+  .slide-09 .ex-card.c1::after { background: #4a6741; }
+  .slide-09 .ex-card.c2::after { background: #3a6b8c; }
+  .slide-09 .ex-card.c3::after { background: #b86c2a; }
+  .slide-09 .ex-card.c4::after { background: var(--gold); }
+
+  .slide-09 .ex-icon {
+    font-size: 30px;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .slide-09 .ex-label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .slide-09 .ex-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .slide-09 .ex-card.c1 .ex-value { color: #7ab069; }
+  .slide-09 .ex-card.c2 .ex-value { color: #6aabe0; }
+  .slide-09 .ex-card.c3 .ex-value { color: #e08a4a; }
+  .slide-09 .ex-card.c4 .ex-value { color: var(--gold); }
+
+  .slide-09 .ex-type {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 500;
+    letter-spacing: 1px;
+  }
+
+  .slide-09 .total-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(201,168,76,0.08);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-left: 4px solid var(--gold);
+    padding: 20px 32px;
+    border-radius: 3px;
+  }
+
+  .slide-09 .total-label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-soft);
+  }
+
+  .slide-09 .total-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .slide-09 .total-unit {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+  }
+
+  /* ===========================
+     SLIDE 10 — MARGEM DE COMERCIALIZAÇÃO
+  =========================== */
+  .slide-10 {
+    display: flex;
+    background: #0a0e0b;
+  }
+
+  .slide-10 .left {
+    width: 45%;
+    background: linear-gradient(160deg, #1a3d2b 0%, #0f2419 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 52px 44px;
+    border-right: 1px solid rgba(201,168,76,0.15);
+  }
+
+  .slide-10 .chain-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 28px;
+  }
+
+  .slide-10 .chain {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .slide-10 .chain-node {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 0;
+    position: relative;
+  }
+
+  .slide-10 .chain-icon {
+    font-size: 22px;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .slide-10 .chain-info {
+    flex: 1;
+  }
+
+  .slide-10 .chain-actor {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-soft);
+  }
+
+  .slide-10 .chain-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--beige);
+    line-height: 1.1;
+  }
+
+  .slide-10 .chain-connector {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0 6px 20px;
+  }
+
+  .slide-10 .connector-line {
+    width: 1px;
+    height: 24px;
+    background: linear-gradient(to bottom, rgba(201,168,76,0.5), rgba(201,168,76,0.1));
+    margin-left: 21px;
+  }
+
+  .slide-10 .margin-pill {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: rgba(201,168,76,0.1);
+    color: var(--gold);
+    border: 1px solid rgba(201,168,76,0.2);
+    margin-left: 52px;
+  }
+
+  .slide-10 .right {
+    width: 55%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 52px 52px;
+    background: #111;
+  }
+
+  .slide-10 .formula-box {
+    background: rgba(201,168,76,0.04);
+    border: 1px solid rgba(201,168,76,0.15);
+    padding: 24px 28px;
+    border-radius: 4px;
+    margin-bottom: 28px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    color: var(--text-soft);
+    line-height: 1.8;
+  }
+
+  .slide-10 .formula-box .formula-name {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+
+  .slide-10 .formula-box .formula-eq {
+    color: var(--beige);
+    font-size: 17px;
+  }
+
+  .slide-10 .result-highlight {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 56px;
+    font-weight: 700;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .slide-10 .result-label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .slide-10 .stacked-bar {
+    margin-top: 28px;
+    border-radius: 3px;
+    overflow: hidden;
+    height: 18px;
+    display: flex;
+  }
+
+  .slide-10 .bar-segment {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: rgba(0,0,0,0.6);
+  }
+
+  .slide-10 .bar-labels {
+    display: flex;
+    margin-top: 8px;
+    gap: 0;
+  }
+
+  .slide-10 .bar-lbl {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 8px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  /* ===========================
+     SLIDE 11 — MARKUP
+  =========================== */
+  .slide-11 {
+    background: linear-gradient(135deg, #0a1610 0%, #0f2419 50%, #091209 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 36px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .slide-11 .deco-circle {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.06);
+    pointer-events: none;
+  }
+
+  .slide-11 .deco-circle.c1 {
+    width: 500px;
+    height: 500px;
+    top: -100px;
+    right: -100px;
+  }
+
+  .slide-11 .deco-circle.c2 {
+    width: 300px;
+    height: 300px;
+    bottom: -50px;
+    left: -50px;
+  }
+
+  .slide-11 .inner {
+    width: 100%;
+    max-width: 1000px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .slide-11 .header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .slide-11 .markup-visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 36px;
+  }
+
+  .slide-11 .mk-box {
+    padding: 24px 32px;
+    border-radius: 4px;
+    text-align: center;
+    min-width: 140px;
+  }
+
+  .slide-11 .mk-box.cost-box {
+    background: rgba(140,58,58,0.1);
+    border: 2px solid rgba(208,112,112,0.3);
+  }
+
+  .slide-11 .mk-box.price-box {
+    background: rgba(74,103,65,0.12);
+    border: 2px solid rgba(122,176,105,0.35);
+  }
+
+  .slide-11 .mk-box-label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .slide-11 .mk-box.cost-box .mk-box-label { color: #d07070; }
+  .slide-11 .mk-box.price-box .mk-box-label { color: #7ab069; }
+
+  .slide-11 .mk-box-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .slide-11 .mk-box.cost-box .mk-box-value { color: #e08080; }
+  .slide-11 .mk-box.price-box .mk-box-value { color: #7ab069; }
+
+  .slide-11 .mk-arrow-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slide-11 .mk-arrow-line {
+    width: 60px;
+    height: 1.5px;
+    background: linear-gradient(90deg, rgba(201,168,76,0.5), var(--gold));
+    position: relative;
+  }
+
+  .slide-11 .mk-arrow-line::after {
+    content: '▶';
+    position: absolute;
+    right: -8px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gold);
+    font-size: 10px;
+  }
+
+  .slide-11 .mk-badge {
+    background: rgba(201,168,76,0.1);
+    border: 1.5px solid rgba(201,168,76,0.35);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+
+  .slide-11 .profit-box {
+    background: rgba(201,168,76,0.07);
+    border: 1.5px solid rgba(201,168,76,0.2);
+    border-radius: 3px;
+    padding: 10px 24px;
+    text-align: center;
+    margin-top: -8px;
+    width: 100%;
+    max-width: 140px;
+    align-self: center;
+  }
+
+  .slide-11 .profit-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  .slide-11 .mk-formulas {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+
+  .slide-11 .mk-formula-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 3px;
+    padding: 18px 16px;
+  }
+
+  .slide-11 .mk-formula-name {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .slide-11 .mk-formula-eq {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    color: var(--text-soft);
+    line-height: 1.6;
+  }
+
+  .slide-11 .mk-formula-result {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--beige);
+    margin-top: 4px;
+  }
+
+  /* ===========================
+     SLIDE 12 — MINI DOCUMENTÁRIO
+  =========================== */
+  .slide-12 {
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide-12 .cinema-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 50% 60%, rgba(26,61,43,0.4) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .slide-12 .letterbox-top,
+  .slide-12 .letterbox-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 50px;
+    background: rgba(0,0,0,0.6);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .slide-12 .letterbox-top { top: 0; }
+  .slide-12 .letterbox-bottom { bottom: 0; }
+
+  .slide-12 .film-strip-left,
+  .slide-12 .film-strip-right {
+    position: absolute;
+    top: 50px;
+    bottom: 50px;
+    width: 28px;
+    background: repeating-linear-gradient(
+      to bottom,
+      #111 0px,
+      #111 16px,
+      transparent 16px,
+      transparent 20px
+    );
+    border: 1px solid rgba(255,255,255,0.05);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .slide-12 .film-strip-left { left: 0; }
+  .slide-12 .film-strip-right { right: 0; }
+
+  .slide-12 .content {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0 60px;
+    max-width: 700px;
+  }
+
+  .slide-12 .eye-brow {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 3.5px;
+    text-transform: uppercase;
+    color: rgba(201,168,76,0.6);
+    margin-bottom: 20px;
+  }
+
+  .slide-12 .doc-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 600;
+    color: var(--beige);
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+
+  .slide-12 .doc-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-style: italic;
+    color: var(--text-muted);
+    margin-bottom: 40px;
+  }
+
+  .slide-12 .play-wrapper {
+    position: relative;
+    margin-bottom: 24px;
+  }
+
+  .slide-12 .pulse-ring {
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.3);
+    animation: pulseRing 2.5s ease-out infinite;
+  }
+
+  .slide-12 .pulse-ring-2 {
+    inset: -28px;
+    animation-delay: 1.2s;
+  }
+
+  @keyframes pulseRing {
+    0% { transform: scale(0.95); opacity: 0.8; }
+    50% { transform: scale(1.05); opacity: 0.3; }
+    100% { transform: scale(0.95); opacity: 0.8; }
+  }
+
+  .slide-12 .play-btn {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    border: 2px solid rgba(201,168,76,0.5);
+    background: rgba(15,36,25,0.6);
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    z-index: 1;
+  }
+
+  .slide-12 .play-btn:hover {
+    background: rgba(201,168,76,0.12);
+    border-color: var(--gold);
+    transform: scale(1.06);
+    box-shadow: 0 0 30px rgba(201,168,76,0.3);
+  }
+
+  .slide-12 .play-triangle {
+    width: 0;
+    height: 0;
+    border-top: 16px solid transparent;
+    border-bottom: 16px solid transparent;
+    border-left: 28px solid var(--gold);
+    margin-left: 6px;
+  }
+
+  .slide-12 .play-label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+  }
+
+  .slide-12 .duration-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 6px 18px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+  }
+
+  .slide-12 .duration-pill .dot-live {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #e06060;
+    animation: blink 1.5s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .slide-12 .note-text {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-style: italic;
+    opacity: 0.6;
+  }
+
+  /* ===========================
+     SLIDE 13 — CONCLUSÃO
+  =========================== */
+  .slide-13 {
+    background: linear-gradient(150deg, #0f2419 0%, #1a3d2b 40%, #0f2419 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+  }
+
+  .slide-13 .inner {
+    width: 100%;
+    max-width: 980px;
+  }
+
+  .slide-13 .header {
+    text-align: center;
+    margin-bottom: 44px;
+  }
+
+  .slide-13 .concl-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 44px;
+  }
+
+  .slide-13 .concl-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 4px;
+    padding: 32px 24px;
+    text-align: center;
+    transition: transform 0.3s ease;
+  }
+
+  .slide-13 .concl-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(201,168,76,0.2);
+  }
+
+  .slide-13 .concl-icon {
+    font-size: 40px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .slide-13 .concl-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+
+  .slide-13 .concl-text {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  .slide-13 .quote-block {
+    position: relative;
+    text-align: center;
+    padding: 0 40px;
+  }
+
+  .slide-13 .quote-mark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 80px;
+    color: rgba(201,168,76,0.2);
+    line-height: 0.5;
+    display: block;
+    margin-bottom: 12px;
+  }
+
+  .slide-13 .quote-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(17px, 2vw, 22px);
+    font-style: italic;
+    color: var(--text-soft);
+    line-height: 1.6;
+  }
+
+  /* ===========================
+     SLIDE 14 — REFERÊNCIAS
+  =========================== */
+  .slide-14 {
+    background: #111318;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+  }
+
+  .slide-14 .inner {
+    width: 100%;
+    max-width: 980px;
+  }
+
+  .slide-14 .header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .slide-14 .ref-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .slide-14 .ref-item {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 3px;
+    padding: 18px 20px;
+    transition: all 0.3s ease;
+  }
+
+  .slide-14 .ref-item:hover {
+    border-color: rgba(201,168,76,0.15);
+    background: rgba(201,168,76,0.03);
+  }
+
+  .slide-14 .ref-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: rgba(201,168,76,0.3);
+    line-height: 1;
+    min-width: 36px;
+  }
+
+  .slide-14 .ref-content {
+    flex: 1;
+  }
+
+  .slide-14 .ref-source {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+
+  .slide-14 .ref-title {
+    font-size: 12px;
+    color: var(--text-soft);
+    line-height: 1.5;
+    margin-bottom: 4px;
+  }
+
+  .slide-14 .ref-url {
+    font-size: 10px;
+    color: var(--text-muted);
+    opacity: 0.6;
+    font-family: 'Montserrat', sans-serif;
+    letter-spacing: 0.5px;
+  }
+
+  /* ===========================
+     SLIDE 15 — AGRADECIMENTO
+  =========================== */
+  .slide-15 {
+    background: #050808;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide-15 .green-glow {
+    position: absolute;
+    bottom: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 400px;
+    background: radial-gradient(ellipse, rgba(26,61,43,0.5) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .slide-15 .star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    background: rgba(245,240,232,0.6);
+    animation: twinkle var(--dur, 3s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.5); }
+  }
+
+  .slide-15 .content {
+    position: relative;
+    z-index: 1;
+    max-width: 750px;
+  }
+
+  .slide-15 .univ-badge {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(201,168,76,0.5);
+    margin-bottom: 28px;
+  }
+
+  .slide-15 .obrigada {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(72px, 11vw, 108px);
+    font-weight: 600;
+    color: var(--beige);
+    line-height: 1;
+    margin-bottom: 12px;
+    letter-spacing: -1px;
+  }
+
+  .slide-15 .attention-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(18px, 2.5vw, 26px);
+    font-style: italic;
+    color: var(--gold);
+    margin-bottom: 32px;
+  }
+
+  .slide-15 .team-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 0;
+    margin-bottom: 20px;
+  }
+
+  .slide-15 .team-member {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    color: var(--text-soft);
+    font-weight: 400;
+  }
+
+  .slide-15 .team-member::after {
+    content: ' ·';
+    color: var(--gold);
+    margin-right: 6px;
+  }
+
+  .slide-15 .team-member:last-child::after {
+    content: '';
+  }
+
+  .slide-15 .prof-name {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: rgba(201,168,76,0.7);
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  .slide-15 .footer-info {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    opacity: 0.5;
+  }
+
+  /* ===========================
+     RESPONSIVE
+  =========================== */
+  @media (max-width: 768px) {
+    .slide-03 .acronym-row { flex-wrap: wrap; }
+    .slide-03 .letter-box { min-width: 80px; }
+    .slide-07 .cost-cards { grid-template-columns: repeat(2, 1fr); }
+    .slide-09 .example-grid { grid-template-columns: 1fr; }
+    .slide-11 .mk-formulas { grid-template-columns: repeat(2, 1fr); }
+    .slide-14 .ref-grid { grid-template-columns: 1fr; }
+    .nav-btn { width: 38px; height: 38px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="presentation" id="presentation">
+
+  <!-- ============ SLIDE 1 — CAPA ============ -->
+  <div class="slide slide-01 active" data-slide="0">
+    <div class="geo-accent"></div>
+    <div class="field-texture"></div>
+    <div class="ufal-badge">UFAL · CECA · 2025</div>
+    <div class="content">
+      <div class="eco-badge">
+        ECONOMIA RURAL <span></span> UFAL · CECA
+      </div>
+      <h1 class="main-title">EMATER, ETER</h1>
+      <p class="subtitle">Custos, Margens &amp; Markup de Comercialização</p>
+      <div class="gold-divider"></div>
+      <div class="meta-row">
+        <div class="meta-col">
+          <span class="meta-label">Professora</span>
+          <span class="meta-value">Vera Dubeux</span>
+        </div>
+        <div class="meta-col">
+          <span class="meta-label">Integrantes</span>
+          <span class="meta-value">
+            Maria Helena<br>
+            Fernanda Ferreira<br>
+            Anita Santisteban<br>
+            Wesdlane
+          </span>
+        </div>
+        <div class="meta-col">
+          <span class="meta-label">Ano</span>
+          <span class="meta-value">2025</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SLIDE 2 — INTRODUÇÃO ============ -->
+  <div class="slide slide-02" data-slide="1">
+    <div class="left-panel">
+      <div class="agri-emoji">🌾</div>
+      <div class="stat-box">
+        <span class="stat-number">27%</span>
+        <span class="stat-label">Agronegócio Brasileiro no PIB</span>
+      </div>
+    </div>
+    <div class="right-panel">
+      <div class="section-tag">01 — Introdução</div>
+      <h2 class="slide-title" style="font-size: clamp(32px, 4vw, 52px); margin-bottom: 20px;">O Campo Alimenta<br>o Mundo</h2>
+      <p class="body-text">
+        A economia rural estuda os processos de produção, distribuição e consumo no setor agropecuário. Compreender os instrumentos de assistência técnica e a estrutura de custos é fundamental para a gestão eficiente das propriedades rurais e para o desenvolvimento sustentável do campo brasileiro.
+      </p>
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="feature-title">Segurança Alimentar</div>
+          <div class="feature-desc">O campo produz o alimento de mais de 200 milhões de brasileiros e abastece mercados internacionais.</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-title">Renda Rural</div>
+          <div class="feature-desc">A gestão eficiente de custos e margens é determinante para a viabilidade econômica das propriedades.</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-title">Desenvolvimento Sustentável</div>
+          <div class="feature-desc">Extensão rural e assistência técnica promovem produção sustentável e inovação no agronegócio.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SLIDE 3 — O QUE É EMATER ============ -->
+  <div class="slide slide-03" data-slide="2">
+    <div class="inner">
+      <div class="header">
+        <div class="section-tag" style="justify-content: center;">02 — EMATER</div>
+        <h2 class="slide-title" style="font-size: clamp(36px, 4.5vw, 58px); text-align: center;">Empresa de Assistência Técnica<br>e Extensão Rural</h2>
+      </div>
+      <div class="acronym-row">
+        <div class="letter-box">
+          <span class="big-letter">E</span>
+          <span class="letter-word">Empresa</span>
+        </div>
+        <div class="letter-box">
+          <span class="big-letter">M</span>
+          <span class="letter-word">de</span>
+        </div>
+        <div class="letter-box">
+          <span class="big-letter">A</span>
+          <span class="letter-word">Assistência</span>
+        </div>
+        <div class="letter-box">
+          <span class="big-letter">T</span>
+          <span class="letter-word">Técnica</span>
+        </div>
+        <div class="letter-box">
+          <span class="big-letter">E</span>
+          <span class="letter-word">e Extensão</span>
+        </div>
+        <div class="letter-box">
+          <span class="big-letter">R</span>
+          <span class="letter-word">Rural</span>
+        </div>
+      </div>
+      <div class="info-cards">
+        <div class="info-card">
+          <div class="info-card-title">Fundação</div>
+          <div class="info-card-text">Criada na década de 1970 para apoiar produtores rurais com orientação técnica, científica e tecnológica, reduzindo a dependência de métodos tradicionais.</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">Abrangência</div>
+          <div class="info-card-text">Presente em todos os estados brasileiros, com escritórios regionais e municipais que garantem o atendimento direto ao produtor rural.</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">Missão</div>
+          <div class="info-card-text">Promover o desenvolvimento rural sustentável por meio da assistência técnica especializada e da extensão rural participativa.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SLIDE 4 — FUNÇÕES DA EMATER ============ -->
+  <div class="slide slide-04" data-slide="3">
+    <div class="left">
+      <div class="section-tag">03 — Funções</div>
+      <h2 class="slide-title" style="font-size: clamp(28px, 3.5vw, 46px);">Funções<br>da EMATER</h2>
+      <div class="gold-divider"></div>
+      <p class="left-desc">
+        A EMATER atua em múltiplas frentes para garantir o desenvolvimento integral do produtor rural, desde a produção até a comercialização dos produtos agrícolas.
+      </p>
+    </div>
+    <div class="right">
+      <div class="flow-list">
+        <div class="flow-item">
+          <div class="flow-number">1</div>
+          <div class="flow-content">
+            <div class="flow-title">Assistência Técnica Individual</div>
+            <div class="flow-desc">Visitas regulares às propriedades rurais para diagnóstico, orientação e acompanhamento das atividades produtivas.</div>
+          </div>
+        </div>
+        <div class="flow-item">
+          <div class="flow-number">2</div>
+          <div class="flow-content">
+            <div class="flow-title">Extensão Rural</div>
+            <div class="flow-desc">Transferência de tecnologias e boas práticas agropecuárias desenvolvidas pela pesquisa científica para o campo.</div>
+          </div>
+        </div>
+        <div class="flow-item">
+          <div class="flow-number">3</div>
+          <div class="flow-content">
+            <div class="flow-title">Gestão Rural</div>
+            <div class="flow-desc">Apoio ao planejamento financeiro, análise de custos e elaboração de projetos de desenvolvimento da propriedade.</div>
+          </div>
+        </div>
+        <div class="flow-item">
+          <div class="flow-number">4</div>
+          <div class="flow-content">
+            <div class="flow-title">Crédito Rural</div>
+            <div class="flow-desc">Orientação para acesso a financiamentos, programas governamentais e linhas de crédito específicas para o campo.</div>
+          </div>
+        </div>
+        <div class="flow-item">
+          <div class="flow-number">5</div>
+          <div class="flow-content">
+            <div class="flow-title">Capacitação</div>
+            <div class="flow-desc">Cursos, workshops e dias de campo para formação técnica e atualização de produtores rurais e suas famílias.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SLIDE 5 — O QUE É ETER ============ -->
+  <div class="slide slide-05" data-slide="4">
+    <div class="conic-bg"></div>
+    <div class="left">
+      <div class="section-tag">04 — ETER</div>
+      <div class="eter-big"><em>E</em>TER</div>
+      <div class="eter-fullname">Equipe Técnica de Extensão Rural</div>
+      <div class="eter-quote">
+        "Estrutura operacional de profissionais especializados responsáveis pela execução direta das ações de extensão rural nos municípios."
+      </div>
+      <div class="eter-note">
+        O termo ETER refere-se às equipes técnicas que compõem a EMATER nas esferas municipal e regional, formadas por agrônomos, veterinários, técnicos agrícolas e assistentes sociais que atuam diretamente com as comunidades rurais.
+      </div>
+    </div>
+    <div class="right">
+      <div class="section-tag" style="margin-bottom: 28px;">Áreas de Atuação</div>
+      <div class="eter-cards">
+        <div class="eter-card">
+          <span class="eter-icon">🎓</span>
+          <div class="eter-card-title">Educação</div>
+          <div class="eter-card-desc">Formação rural formal e educação do campo para produtores e suas famílias.</div>
+        </div>
+        <div class="eter-card">
+          <span class="eter-icon">🔬</span>
+          <div class="eter-card-title">Pesquisa</div>
+          <div class="eter-card-desc">Pesquisa aplicada em campo para adaptar tecnologias à realidade local.</div>
+        </div>
+        <div class="eter-card">
+          <span class="eter-icon">📡</span>
+          <div class="eter-card-title">Difusão</div>
+          <div class="eter-card-desc">Disseminação de conhecimento técnico e científico para as comunidades rurais.</div>
+        </div>
+        <div class="eter-card">
+          <span class="eter-icon">🤝</span>
+          <div class="eter-card-title">Integração</div>
+          <div class="eter-card-desc">Elo entre a pesquisa científica e a prática produtiva no campo.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SLIDE 6 — EXTENSÃO RURAL ============ -->
+  <div class="slide slide-06" data-slide="5">
+    <div class="inner">
+      <div class="header">
+        <div class="section-tag" style="justify-content: center;">05 — Papel da Extensão</div>
+        <h2 class="slide-title" style="font-size: clamp(32px, 4.5vw, 52px); text-align: center;">O Papel da Extensão Rural</h2>
+        <div class="gold-divider" style="margin: 16px auto;"></div>
+        <p style="font-size: 13px; color: var(--text-muted); text-align: center; max-width: 540px; margin: 0 auto; line-height: 1.8;">
+          A extensão rural atua como ponte entre o conhecimento científico gerado nas universidades e institutos de pesquisa e a prática produtiva nas propriedades rurais.
+        </p>
+      </div>
+      <div class="bridge-diagram">
+        <div class="bridge-node">
+          <div class="node-circle research">🔬</div>
+          <div class="node-label">Pesquisa Científica</div>
+          <div class="node-desc">Universidades, EMBRAPA, institutos de pesquisa</div>
+        </div>
+        <div class="bridge-arrow">
+          <div class="arrow-line"></div>
+          <div class="arrow-label">Conhecimento</div>
+        </div>
+        <div class="bridge-node">
+          <div class="node-circle extension">🌐</div>
+          <div class="node-label">Extensão Rural<br>EMATER / ETER</div>
+          <div class="node-desc">Mediação, adaptação e transferência tecnológica</div>
+        </div>
+        <div class="bridge-arrow">
+          <div class="arrow-line"></div>
+          <div class="arrow-label">Aplicação</div>
+        </div>
+        <div class="bridge-node">
+          <div class="node-circle producer">👨‍🌾</div>
+          <div class="node-label">Produtor Rural</div>
+          <div class="node-desc">Adoção de práticas e tecnologias eficientes</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SLIDE 7 — CUSTOS DE PRODUÇÃO ============ -->
+  <div class="slide slide-07" data-slide="6">
+    <div class="inner">
+      <div class="header">
+        <div class="section-tag" style="justify-content: center;">06 — Custos</div>
+        <h2 class="slide-title" style="font-size: clamp(32px, 4.5vw, 52px); text-align: center;">Estrutura de Custos Rurais</h2>
+      </div>
+      <div class="cost-cards">
+        <div class="cost-card green">
+          <span class="cost-icon">💰</span>
+          <div class="cost-acronym">CTC</div>
+          <div class="cost-name">Custo Total de Capital</div>
+          <div class="cost-desc">Considera o capital investido na propriedade, incluindo terra, instalações e equipamentos com taxa de juros implícita.</div>
+        </div>
+        <div class="cost-card blue">
+          <span class="cost-icon">⚙️</span>
+          <div class="cost-acronym">COE</div>
+          <div class="cost-name">Custo Operacional Efetivo</div>
+          <div class="cost-desc">Despesas efetivamente pagas: insumos, mão de obra contratada, serviços e manutenção de equipamentos.</div>
+        </div>
+        <div class="cost-card gold">
+          <span class="cost-icon">📊</span>
+          <div class="cost-acronym">COP</div>
+          <div class="cost-name">Custo Operacional de Produção</div>
+          <div class="cost-desc">COE mais os custos de oportunidade da mão de obra familiar e depreciação dos recursos fixos.</div>
+        </div>
+        <div class="cost-card red">
+          <span class="cost-icon">📈</span>
+          <div class="cost-acronym">CT</div>
+          <div class="cost-name">Custo Total</div>
+          <div class="cost-desc">Soma de todos os custos: operacionais, fixos, variáveis e de capital. Referência para o preço mínimo de equilíbrio.</div>
+        </div>
+      </div>
+      <div class="formula-bar">
+        <span class="val">CT</span>
+        <span class="eq">=</span>
+        <span>CTC</span>
+        <span class="eq">+</span>
+        <span>COE</span>
+        <span class="eq">+</span>
+        <span>Depreciação</span>
+        <span class="eq">+</span>
+        <span>Mão de Obra Familiar</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SLIDE 8 — FIXOS X VARIÁVEIS ============ -->
+  <div class="slide slide-08" data-slide="7">
+    <div class="panel fixos">
+      <div class="panel-badge">Fixos</div>
+      <h2 class="panel-title">Custos Fixos</h2>
+      <p class="panel-def">Não variam com o volume produzido. Existem independentemente de a propriedade produzir muito ou pouco — são obrigações permanentes da atividade.</p>
+      <div class="example-list">
+        <div class="example-item">
+          <span class="example-icon">🏗️</span>
+          <span>Depreciação de máquinas e equipamentos</span>
+        </div>
+        <div class="example-item">
+          <span class="example-icon">🏠</span>
+          <span>Arrendamento ou custo de oportunidade da terra</span>
+        </div>
+        <div class="example-item">
+          <span class="example-icon">💼</span>
+          <span>Seguros rurais e taxas administrativas</span>
+        </div>
+        <div class="example-item">
+          <span class="example-icon">📋</span>
+          <span>Salários fixos de funcionários permanentes</span>
+        </div>
+        <div class="example-item">
+          <span class="example-icon">🔧</span>
+          <span>Manutenção periódica de infraestrutura</span>
+        </div>
+      </div>
+    </div>
+    <div class="panel variaveis">
+      <div class="panel-badge">Variáveis</div>
+      <h2 class="panel-title">Custos Variáveis</h2>
+      <p class="panel-def">Variam conforme o volume de produção. Aumentam quando se produz mais e diminuem quando a produção é reduzida — diretamente ligados à escala produtiva.</p>
+      <div class="example-list">
+        <div class="example-item">
+          <span class="example-icon">🌱</span>
+          <span>Sementes, mudas e material de propagação</span>
+        </div>
+        <div class="example-item">
+          <span class="example-icon">💧</span>
+          <span>Energia elétrica e sistemas de irrigação</span>
+        </div>
+        <div class="example-item">
+          <span class="example-icon">⛽</span>
+          <span>Combustível para máquinas e transporte</span>
+        </div>
+        <div class="example-item">
+          <span class="example-icon">🧪</span>
+          <span>Fertilizantes, defensivos e insumos agrícolas</span>
+        </div>
+        <div class="example-item">
+          <span class="example-icon">📦</span>
+          <span>Embalagens e custos de comercialização</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SLIDE 9 — EXEMPLO PRÁTICO ============ -->
+  <div class="slide slide-09" data-slide="8">
+    <div class="inner">
+      <div class="header">
+        <div class="section-tag" style="justify-content: center;">07 — Exemplo Prático</div>
+        <h2 class="slide-title" style="font-size: clamp(32px, 4.5vw, 52px); text-align: center;">Exemplo: 1 Hectare de Milho</h2>
+        <div class="gold-divider" style="margin: 16px auto;"></div>
+      </div>
+      <div class="example-grid">
+        <div class="ex-card c1">
+          <span class="ex-icon">🌽</span>
+          <div class="ex-label">Sementes</div>
+          <div class="ex-value">R$450</div>
+          <div class="ex-type">Custo Variável</div>
+        </div>
+        <div class="ex-card c2">
+          <span class="ex-icon">💧</span>
+          <div class="ex-label">Irrigação</div>
+          <div class="ex-value">R$280</div>
+          <div class="ex-type">Custo Variável</div>
+        </div>
+        <div class="ex-card c3">
+          <span class="ex-icon">⛽</span>
+          <div class="ex-label">Combustível</div>
+          <div class="ex-value">R$320</div>
+          <div class="ex-type">Custo Variável</div>
+        </div>
+        <div class="ex-card c4">
+          <span class="ex-icon">👨‍🌾</span>
+          <div class="ex-label">Mão de Obra</div>
+          <div class="ex-value">R$650</div>
+          <div class="ex-type">Custo Fixo</div>
+        </div>
+      </div>
+      <div class="total-bar">
+        <div>
+          <div class="total-label">Custo Total</div>
+          <div class="total-unit">por hectare produzido</div>
+        </div>
+        <div class="total-value">R$1.700</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SLIDE 10 — MARGEM DE COMERCIALIZAÇÃO ============ -->
+  <div class="slide slide-10" data-slide="9">
+    <div class="left">
+      <div class="chain-title">Cadeia de Comercialização</div>
+      <div class="chain">
+        <div class="chain-node">
+          <div class="chain-icon">👨‍🌾</div>
+          <div class="chain-info">
+            <div class="chain-actor">Produtor Rural</div>
+            <div class="chain-price">R$ 1.700</div>
+          </div>
+        </div>
+        <div class="chain-connector">
+          <div class="connector-line"></div>
+        </div>
+        <div class="margin-pill">+ Margem Atacado: 18%</div>
+        <div class="chain-connector">
+          <div class="connector-line"></div>
+        </div>
+        <div class="chain-node">
+          <div class="chain-icon">🏭</div>
+          <div class="chain-info">
+            <div class="chain-actor">Atacadista</div>
+            <div class="chain-price">R$ 2.006</div>
+          </div>
+        </div>
+        <div class="chain-connector">
+          <div class="connector-line"></div>
+        </div>
+        <div class="margin-pill">+ Margem Varejo: 25%</div>
+        <div class="chain-connector">
+          <div class="connector-line"></div>
+        </div>
+        <div class="chain-node">
+          <div class="chain-icon">🏪</div>
+          <div class="chain-info">
+            <div class="chain-actor">Varejista</div>
+            <div class="chain-price">R$ 2.508</div>
+          </div>
+        </div>
+        <div class="chain-connector">
+          <div class="connector-line"></div>
+        </div>
+        <div class="margin-pill">+ Margem Final: 40%</div>
+        <div class="chain-connector">
+          <div class="connector-line"></div>
+        </div>
+        <div class="chain-node">
+          <div class="chain-icon">🛒</div>
+          <div class="chain-info">
+            <div class="chain-actor">Consumidor Final</div>
+            <div class="chain-price">R$ 3.511</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="right">
+      <div class="section-tag">08 — Margem de Comercialização</div>
+      <h2 class="slide-title" style="font-size: clamp(28px, 3.5vw, 44px); margin-bottom: 20px;">Margem de<br>Comercialização</h2>
+      <div class="formula-box">
+        <div class="formula-name">Fórmula</div>
+        <div class="formula-eq">
+          MC = (PV — PP) ÷ PV × 100
+        </div>
+      </div>
+      <div>
+        <span class="result-highlight">51,6%</span>
+        <div class="result-label">da margem total de comercialização</div>
+      </div>
+      <div style="margin-top: 16px; font-size: 12px; color: var(--text-muted); line-height: 1.7;">
+        MC = (3.511 − 1.700) ÷ 3.511 × 100 = <strong style="color: var(--gold);">51,6%</strong><br>
+        Isso significa que o produtor recebe apenas <strong style="color: var(--beige);">48,4%</strong> do preço pago pelo consumidor.
+      </div>
+      <div class="stacked-bar">
+        <div class="bar-segment" style="width: 48.4%; background: #4a6741;">Produtor 48,4%</div>
+        <div class="bar-segment" style="width: 10%; background: #3a6b8c;">Atac.</div>
+        <div class="bar-segment" style="width: 14.3%; background: #8c6b3a;">Varej.</div>
+        <div class="bar-segment" style="width: 27.3%; background: #8c3a3a;">Final</div>
+      </div>
+      <div class="bar-labels">
+        <div class="bar-lbl" style="width: 48.4%;">Produtor</div>
+        <div class="bar-lbl" style="width: 10%;">Atac.</div>
+        <div class="bar-lbl" style="width: 14.3%;">Var.</div>
+        <div class="bar-lbl" style="width: 27.3%;">Cons.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SLIDE 11 — MARKUP ============ -->
+  <div class="slide slide-11" data-slide="10">
+    <div class="deco-circle c1"></div>
+    <div class="deco-circle c2"></div>
+    <div class="inner">
+      <div class="header">
+        <div class="section-tag" style="justify-content: center;">09 — Markup</div>
+        <h2 class="slide-title" style="font-size: clamp(36px, 4.5vw, 56px); text-align: center;">Markup de Comercialização</h2>
+        <div class="gold-divider" style="margin: 14px auto;"></div>
+      </div>
+      <div class="markup-visual">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+          <div class="mk-box cost-box">
+            <div class="mk-box-label">Custo</div>
+            <div class="mk-box-value">R$2</div>
+          </div>
+        </div>
+        <div class="mk-arrow-center">
+          <div class="mk-arrow-line"></div>
+          <div class="mk-badge">MARKUP × 2,0</div>
+          <div class="mk-arrow-line"></div>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+          <div class="mk-box price-box">
+            <div class="mk-box-label">Preço de Venda</div>
+            <div class="mk-box-value">R$4</div>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: center; margin-bottom: 28px;">
+        <div class="profit-box" style="max-width: 220px;">
+          <div class="profit-text">LUCRO = R$2,00 (100%)</div>
+        </div>
+      </div>
+      <div class="mk-formulas">
+        <div class="mk-formula-card">
+          <div class="mk-formula-name">Markup Absoluto</div>
+          <div class="mk-formula-eq">MK = PV − CV<br>= 4,00 − 2,00</div>
+          <div class="mk-formula-result">= R$2,00</div>
+        </div>
+        <div class="mk-formula-card">
+          <div class="mk-formula-name">Markup Relativo</div>
+          <div class="mk-formula-eq">MKR = (PV − CV) / CV × 100<br>= 2,00 / 2,00 × 100</div>
+          <div class="mk-formula-result">= 100%</div>
+        </div>
+        <div class="mk-formula-card">
+          <div class="mk-formula-name">Markup Índice</div>
+          <div class="mk-formula-eq">MKI = PV / CV<br>= 4,00 / 2,00</div>
+          <div class="mk-formula-result">= 2,0</div>
+        </div>
+        <div class="mk-formula-card">
+          <div class="mk-formula-name">Markup sobre Venda</div>
+          <div class="mk-formula-eq">MKV = (PV − CV) / PV × 100<br>= 2,00 / 4,00 × 100</div>
+          <div class="mk-formula-result">= 50%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SLIDE 12 — MINI DOCUMENTÁRIO ============ -->
+  <div class="slide slide-12" data-slide="11">
+    <div class="cinema-glow"></div>
+    <div class="letterbox-top"></div>
+    <div class="letterbox-bottom"></div>
+    <div class="film-strip-left"></div>
+    <div class="film-strip-right"></div>
+    <div class="content">
+      <div class="eye-brow">Produção Audiovisual · Especial</div>
+      <h2 class="doc-title">O Campo em Movimento</h2>
+      <p class="doc-subtitle">Um olhar cinematográfico sobre o agronegócio brasileiro</p>
+      <div class="play-wrapper">
+        <div class="pulse-ring"></div>
+        <div class="pulse-ring pulse-ring-2"></div>
+        <div class="play-btn">
+          <div class="play-triangle"></div>
+        </div>
+      </div>
+      <div class="play-label" style="margin-top: 16px;">Assistir Documentário</div>
+      <div class="duration-pill">
+        <span class="dot-live"></span>
+        40 segundos
+      </div>
+      <div class="note-text">Vídeo a ser incorporado — formato MP4 / YouTube embed</div>
+    </div>
+  </div>
+
+  <!-- ============ SLIDE 13 — CONCLUSÃO ============ -->
+  <div class="slide slide-13" data-slide="12">
+    <div class="inner">
+      <div class="header">
+        <div class="section-tag" style="justify-content: center;">10 — Conclusão</div>
+        <h2 class="slide-title" style="font-size: clamp(36px, 4.5vw, 56px); text-align: center;">Gestão Econômica Rural</h2>
+        <div class="gold-divider" style="margin: 16px auto;"></div>
+      </div>
+      <div class="concl-cards">
+        <div class="concl-card">
+          <span class="concl-icon">🎯</span>
+          <div class="concl-title">Planejamento</div>
+          <div class="concl-text">Compreender a estrutura de custos fixos e variáveis é essencial para o planejamento estratégico da produção rural e para decisões de expansão ou redução de atividades.</div>
+        </div>
+        <div class="concl-card">
+          <span class="concl-icon">📊</span>
+          <div class="concl-title">Rentabilidade</div>
+          <div class="concl-text">O domínio de markup e margens de comercialização permite ao produtor negociar preços justos e garantir a rentabilidade e sustentabilidade econômica da propriedade.</div>
+        </div>
+        <div class="concl-card">
+          <span class="concl-icon">🌱</span>
+          <div class="concl-title">Sustentabilidade</div>
+          <div class="concl-text">A EMATER e as equipes ETER são pilares do desenvolvimento rural sustentável, integrando tecnologia, conhecimento e prática para fortalecer a agricultura familiar e empresarial.</div>
+        </div>
+      </div>
+      <div class="quote-block">
+        <span class="quote-mark">"</span>
+        <p class="quote-text">A gestão eficiente do campo é o alicerce do desenvolvimento rural sustentável.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SLIDE 14 — REFERÊNCIAS ============ -->
+  <div class="slide slide-14" data-slide="13">
+    <div class="inner">
+      <div class="header">
+        <div class="section-tag" style="justify-content: center;">11 — Referências</div>
+        <h2 class="slide-title" style="font-size: clamp(32px, 4vw, 48px); text-align: center;">Referências Bibliográficas</h2>
+        <div class="gold-divider" style="margin: 14px auto;"></div>
+      </div>
+      <div class="ref-grid">
+        <div class="ref-item">
+          <div class="ref-num">01</div>
+          <div class="ref-content">
+            <div class="ref-source">EMBRAPA</div>
+            <div class="ref-title">Sistemas de Produção Rural — Guia de Boas Práticas Agropecuárias</div>
+            <div class="ref-url">embrapa.br/sistemas-de-producao</div>
+          </div>
+        </div>
+        <div class="ref-item">
+          <div class="ref-num">02</div>
+          <div class="ref-content">
+            <div class="ref-source">EMATER</div>
+            <div class="ref-title">Relatório de Atividades de Extensão Rural — Gestão e Impacto Social</div>
+            <div class="ref-url">emater.df.gov.br/relatorio-atividades</div>
+          </div>
+        </div>
+        <div class="ref-item">
+          <div class="ref-num">03</div>
+          <div class="ref-content">
+            <div class="ref-source">SciELO</div>
+            <div class="ref-title">Custos de Produção e Comercialização no Agronegócio Brasileiro</div>
+            <div class="ref-url">scielo.br/agronegocio-custos-margens</div>
+          </div>
+        </div>
+        <div class="ref-item">
+          <div class="ref-num">04</div>
+          <div class="ref-content">
+            <div class="ref-source">Ministério da Agricultura</div>
+            <div class="ref-title">Políticas Públicas de Extensão Rural e Assistência Técnica</div>
+            <div class="ref-url">agricultura.gov.br/extensao-rural</div>
+          </div>
+        </div>
+        <div class="ref-item">
+          <div class="ref-num">05</div>
+          <div class="ref-content">
+            <div class="ref-source">CONAB</div>
+            <div class="ref-title">Custos de Produção Agrícola — Análise por Cultura e Região</div>
+            <div class="ref-url">conab.gov.br/custos-producao-agricola</div>
+          </div>
+        </div>
+        <div class="ref-item">
+          <div class="ref-num">06</div>
+          <div class="ref-content">
+            <div class="ref-source">IBRE / FGV</div>
+            <div class="ref-title">Margens de Comercialização Agropecuária — Metodologia e Indicadores</div>
+            <div class="ref-url">fgv.br/ibre/margens-agropecuarias</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SLIDE 15 — AGRADECIMENTO ============ -->
+  <div class="slide slide-15" data-slide="14">
+    <div class="green-glow"></div>
+    <!-- Stars -->
+    <div class="star" style="top: 12%; left: 15%; --dur: 3.2s; --delay: 0s;"></div>
+    <div class="star" style="top: 22%; left: 80%; --dur: 4.1s; --delay: 0.8s;"></div>
+    <div class="star" style="top: 8%; left: 60%; --dur: 2.9s; --delay: 1.5s;"></div>
+    <div class="star" style="top: 35%; left: 92%; --dur: 3.7s; --delay: 0.4s;"></div>
+    <div class="star" style="top: 15%; left: 40%; --dur: 2.5s; --delay: 1.1s;"></div>
+    <div class="star" style="top: 28%; left: 5%; --dur: 4.3s; --delay: 2.0s;"></div>
+    <div class="star" style="top: 6%; left: 88%; --dur: 3.5s; --delay: 0.6s;"></div>
+    <div class="star" style="top: 40%; left: 30%; --dur: 2.8s; --delay: 1.8s;"></div>
+    <div class="content">
+      <div class="univ-badge">Universidade Federal de Alagoas</div>
+      <h2 class="obrigada">Obrigada!</h2>
+      <p class="attention-sub">por sua atenção e presença</p>
+      <div class="gold-divider" style="margin: 0 auto 24px; width: 80px;"></div>
+      <div class="team-row">
+        <span class="team-member">Maria Helena</span>
+        <span class="team-member">Fernanda Ferreira</span>
+        <span class="team-member">Anita Santisteban</span>
+        <span class="team-member">Wesdlane</span>
+      </div>
+      <div class="prof-name">Professora Vera Dubeux</div>
+      <div class="footer-info">UFAL — Campus CECA · Economia Rural · 2025</div>
+    </div>
+  </div>
+
+</div><!-- end .presentation -->
+
+<!-- NAVIGATION -->
+<button class="nav-btn nav-prev" id="navPrev" aria-label="Slide anterior">&#8249;</button>
+<button class="nav-btn nav-next" id="navNext" aria-label="Próximo slide">&#8250;</button>
+
+<!-- DOTS -->
+<div class="slide-dots" id="slideDots"></div>
+
+<!-- COUNTER -->
+<div class="slide-counter" id="slideCounter">01 / 15</div>
+
+<!-- PROGRESS BAR -->
+<div class="progress-bar" id="progressBar"></div>
+
+<script>
+  (function() {
+    const totalSlides = 15;
+    let currentSlide = 0;
+    let isAnimating = false;
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    const slides = document.querySelectorAll('.slide');
+    const progressBar = document.getElementById('progressBar');
+    const slideCounter = document.getElementById('slideCounter');
+    const slideDots = document.getElementById('slideDots');
+    const navPrev = document.getElementById('navPrev');
+    const navNext = document.getElementById('navNext');
+
+    // Build dots
+    for (let i = 0; i < totalSlides; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'dot' + (i === 0 ? ' active' : '');
+      dot.dataset.index = i;
+      dot.addEventListener('click', function() {
+        goToSlide(parseInt(this.dataset.index));
+      });
+      slideDots.appendChild(dot);
+    }
+
+    function updateUI(index) {
+      // Counter
+      const num = String(index + 1).padStart(2, '0');
+      const tot = String(totalSlides).padStart(2, '0');
+      slideCounter.textContent = num + ' / ' + tot;
+
+      // Progress
+      const pct = ((index + 1) / totalSlides) * 100;
+      progressBar.style.width = pct + '%';
+
+      // Dots
+      document.querySelectorAll('.dot').forEach(function(dot, i) {
+        dot.classList.toggle('active', i === index);
+      });
+    }
+
+    function goToSlide(index) {
+      if (isAnimating || index === currentSlide) return;
+      if (index < 0 || index >= totalSlides) return;
+
+      isAnimating = true;
+
+      const prevSlide = slides[currentSlide];
+      const nextSlide = slides[index];
+
+      // Set prev
+      prevSlide.classList.remove('active');
+      prevSlide.classList.add('prev');
+
+      // Activate next
+      nextSlide.classList.remove('prev');
+      nextSlide.classList.add('active');
+
+      currentSlide = index;
+      updateUI(currentSlide);
+
+      // Clean up prev class after animation
+      setTimeout(function() {
+        prevSlide.classList.remove('prev');
+        isAnimating = false;
+      }, 850);
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides - 1) {
+        goToSlide(currentSlide + 1);
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        goToSlide(currentSlide - 1);
+      }
+    }
+
+    // Buttons
+    navNext.addEventListener('click', nextSlide);
+    navPrev.addEventListener('click', prevSlide);
+
+    // Keyboard
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === 'Home') {
+        goToSlide(0);
+      } else if (e.key === 'End') {
+        goToSlide(totalSlides - 1);
+      }
+    });
+
+    // Touch swipe
+    document.addEventListener('touchstart', function(e) {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    document.addEventListener('touchend', function(e) {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+        if (dx < 0) nextSlide();
+        else prevSlide();
+      }
+    }, { passive: true });
+
+    // Initial UI
+    updateUI(0);
+
+  })();
+</script>
+
+</body>
+</html>
